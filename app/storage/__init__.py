@@ -1,0 +1,1 @@
+"""DocuMind storage package."""

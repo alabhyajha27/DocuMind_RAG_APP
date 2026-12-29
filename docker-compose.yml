@@ -1,0 +1,28 @@
+services:
+  api:
+    build: .
+    image: documind:latest
+    env_file: .env
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["documind-data:/app/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ui:
+    image: documind:latest
+    command: ["streamlit", "run", "frontend/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    environment:
+      DOCUMIND_API_URL: http://api:8000
+      APP_API_KEY: ${APP_API_KEY:-}
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  documind-data:
